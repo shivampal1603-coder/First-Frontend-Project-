@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCQ Test Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="frontend_project.css" />
+</head>
+
+<body class="bg-light">
+  <div class="container my-4" id="mainContainer">
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary rounded-3 px-3 mb-4">
+      <span class="navbar-brand fw-semibold">MCQ Test Platform</span>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <div class="text-white small">
+          Time Left: <span id="timer" class="fw-bold">15:00</span>
+        </div>
+        <button class="btn btn-sm btn-outline-light" id="endTestBtn" onclick="submitTest()" style="display:none;">
+          End Test
+        </button>
+      </div>
+    </nav>
+
+    <!-- Start Page -->
+    <div id="startPage" class="card shadow-sm p-3">
+      <div class="card-body">
+        <h3 class="card-title mb-3">MCQ Online Test</h3>
+        <p class="text-muted mb-2">Instructions</p>
+        <ul class="small">
+          <li>Random questions will be selected from the question bank.</li>
+          <li>You can move between questions using Previous/Next or by clicking question numbers.</li>
+          <li>Marked questions can be reviewed later before submission.</li>
+          <li>Your score and detailed feedback will be shown instantly after submission.</li>
+        </ul>
+
+        <div class="mb-2">
+          <label for="candidateName" class="form-label">Name *</label>
+          <input type="text" id="candidateName" class="form-control" placeholder="Enter your name" required />
+        </div>
+        <div class="mb-2">
+          <label for="rollNo" class="form-label">University Roll No. *</label>
+          <input type="text" id="rollNo" class="form-control" placeholder="Enter your roll number" required />
+        </div>
+        <div class="mb-2">
+          <label for="section" class="form-label">Section *</label>
+          <input type="text" id="section" class="form-control" placeholder="Enter your section" required />
+        </div>
+        <div class="mb-2">
+          <label class="form-label mb-1">Duration</label>
+          <select id="testDuration" class="form-select form-select-sm" style="min-width: 120px;">
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary mt-4" onclick="startTest()">Start Test</button>
+      </div>
+    </div>
+
+    <!-- Quiz Page -->
+    <div id="quizPage" class="row g-3" style="display:none;">
+      <!-- Left: Question area -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+
+            <!-- Top bar: question no + progress -->
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <span id="questionNo" class="fw-semibold"></span>
+                <span id="attemptStatus" class="badge bg-secondary ms-2 small">Not Answered</span>
+              </div>
+              <div class="flex-grow-1 mx-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>Progress</span>
+                  <span id="progressText">0 / 0</span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                  <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question text -->
+            <div class="mb-3" id="questionText"></div>
+
+            <!-- Options -->
+            <form id="optionsForm" class="vstack gap-2"></form>
+
+            <!-- Actions -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 gap-2">
+              <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="goToPrev()">Previous</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="goToNext()">Next</button>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-warning btn-sm" onclick="toggleMarkForReview()">Mark for Review</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="submitTest()">Submit Test</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: palette + live status -->
+      <div class="col-lg-4">
+        <div class="row g-3">
+          <!-- Question Palette -->
+          <div class="col-12 col-xl-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="card-title mb-2">Question Palette</h6>
+
+                <div class="d-flex flex-wrap gap-2 small mb-3">
+                  <span class="badge palette-legend nv"><span id="cntNotVisited">0</span> Not Visited</span>
+                  <span class="badge palette-legend na"><span id="cntNotAnswered">0</span> Not Answered</span>
+                  <span class="badge palette-legend ans"><span id="cntAnswered">0</span> Answered</span>
+                  <span class="badge palette-legend mr"><span id="cntMarked">0</span> Marked</span>
+                </div>
+
+                <div id="questionPalette" class="d-flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Status -->
+          <div class="col-12 col-xl-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-body small">
+                <h6 class="card-title">Live Status</h6>
+                <p class="mb-1">Name: <span id="liveName">Guest</span></p>
+                <p class="mb-1">University Roll No: <span id="liveRoll">-</span></p>
+                <p class="mb-1">Section: <span id="liveSection">-</span></p>
+                <p class="mb-1">Answered: <span id="answeredCount">0</span></p>
+                <p class="mb-0">Marked for Review: <span id="markedCount">0</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Page -->
+    <div id="resultPage" class="card shadow-sm" style="display:none;">
+      <div class="card-body">
+        <h3 class="mb-3">Test Results</h3>
+        <div id="resultSummary" class="mb-3"></div>
+        <div id="resultDetails" class="accordion mb-3"></div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" onclick="resetTest()">Retake Test</button>
+          <button class="btn btn-outline-secondary" onclick="reviewAllAnswers()">Review All Answers</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review All Answers Page -->
+    <div id="reviewAllPage" class="card shadow-sm p-3" style="display:none; max-height: 80vh; overflow-y: auto;">
+      <h3 class="mb-3">Review All Answers</h3>
+      <div id="allReviewContent"></div>
+      <button class="btn btn-primary mt-3" onclick="resetTest()">Back to Start</button>
+    </div>
+
+  </div>
+
+  <!-- Made by footer -->
+  <div class="made-by-footer">
+    Made by <span class="fw-semibold">Shivam Pal</span>
+  </div>
+
+  <script src="frontend_project.js"></script>
+</body>
+</html>
